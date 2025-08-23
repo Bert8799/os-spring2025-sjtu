@@ -1,0 +1,4 @@
+/build
+/env
+gpt2_124M.bin
+__pycache__/
