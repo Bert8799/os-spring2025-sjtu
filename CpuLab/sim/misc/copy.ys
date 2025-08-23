@@ -1,0 +1,69 @@
+##################################################################
+# copy.ys - Copy src block to dest block and return xor checksum
+#
+# This program sets up the stack and calls copy_block(src, dest, len),
+# which copies 'len' elements from 'src' to 'dest' and returns
+# the xor checksum of all copied elements in %rax.
+#
+# Expected output: %rax = 0xcba
+##################################################################
+
+    .pos 0
+    irmovq stack, %rsp         # Initialize stack pointer
+    irmovq src, %rdi           # %rdi = src pointer
+    irmovq dest, %rsi          # %rsi = dest pointer
+    irmovq $3, %rdx            # %rdx = length (3 elements)
+    call copy_block
+    halt
+
+##################################################################
+# copy_block - Copy block and compute xor checksum
+# Arguments:
+#   %rdi = src pointer
+#   %rsi = dest pointer
+#   %rdx = len (number of elements)
+# Returns:
+#   %rax = xor checksum of copied elements
+##################################################################
+
+copy_block:
+    irmovq $8, %r10            # offset size = 8 bytes (64 bits)
+    irmovq $1, %r8
+loop:
+    andq %rdx, %rdx
+    jle done                   # if len <= 0, exit loop
+
+    mrmovq (%rdi), %rcx        # val = *src
+    rmmovq %rcx, (%rsi)        # *dest = val
+    xorq %rcx, %rax            # result ^= val
+    
+    addq %r10, %rdi            # src++
+    addq %r10, %rsi            # dest++
+    
+    subq %r8, %rdx            # len--
+    jmp loop
+
+done:
+    ret
+
+##################################################################
+# Data blocks
+##################################################################
+
+    .align 8
+src:
+    .quad 0x00a
+    .quad 0x0b0
+    .quad 0xc00
+
+dest:
+    .quad 0x111
+    .quad 0x222
+    .quad 0x333
+
+##################################################################
+# Stack
+##################################################################
+
+    .pos 0x200
+stack:

@@ -1,0 +1,58 @@
+                            | ##################################################################
+                            | # rsum.ys - Recursively sum linked list elements
+                            | #
+                            | # This program sets up the stack and calls rsum_list(ls),
+                            | # which recursively sums the values of a linked list.
+                            | #
+                            | # Expected output: %rax = 0xcba
+                            | ##################################################################
+                            | 
+0x000:                      |     .pos 0
+0x000: 30f40004000000000000 |     irmovq stack, %rsp     # Set up stack pointer
+0x00a: 30f75800000000000000 |     irmovq ele1, %rdi      # Argument: head of list
+0x014: 801e00000000000000   |     call rsum_list         # Call rsum_list(ele1)
+0x01d: 00                   |     halt                   # Terminate
+                            | 
+                            | ##################################################################
+                            | # rsum_list - Recursive list sum
+                            | # Argument: %rdi = pointer to node
+                            | # Return: %rax = sum
+                            | ##################################################################
+                            | 
+0x01e:                      | rsum_list:
+0x01e: 6277                 |     andq %rdi, %rdi        # if (ls == NULL)
+0x020: 743400000000000000   |     jne loop               
+0x029: 30f00000000000000000 |     irmovq $0, %rax        #   return 0
+0x033: 90                   |     ret
+                            | 
+0x034:                      | loop:
+0x034: 50670000000000000000 |     mrmovq  (%rdi), %rsi   # rsi = ls->val
+0x03e: 50770800000000000000 |     mrmovq 8(%rdi), %rdi   # rdi = ls->next
+0x048: a06f                 |     pushq %rsi             # save
+0x04a: 801e00000000000000   |     call rsum_list         # recursive call
+0x053: b06f                 |     popq %rsi              # restore
+0x055: 6060                 |     addq %rsi, %rax        # rax = val + rest
+0x057: 90                   |     ret
+                            | 
+                            | 
+                            | ##################################################################
+                            | # Linked list data
+                            | ##################################################################
+                            | 
+0x058:                      |     .align 8
+0x058:                      | ele1:
+0x058: 0a00000000000000     |     .quad 0x00a            # val = 10
+0x060: 6800000000000000     |     .quad ele2             # next = &ele2
+0x068:                      | ele2:
+0x068: b000000000000000     |     .quad 0x0b0            # val = 176
+0x070: 7800000000000000     |     .quad ele3             # next = &ele3
+0x078:                      | ele3:
+0x078: 000c000000000000     |     .quad 0xc00            # val = 3072
+0x080: 0000000000000000     |     .quad 0                # next = NULL
+                            | 
+                            | ##################################################################
+                            | # Stack memory
+                            | ##################################################################
+                            | 
+0x400:                      |     .pos 0x400
+0x400:                      | stack:

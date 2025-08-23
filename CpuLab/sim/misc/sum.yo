@@ -1,0 +1,59 @@
+                            | ##################################################################
+                            | # sum.ys - Iteratively sum linked list elements
+                            | #
+                            | # This program sets up the stack and calls sum_list(ls), which
+                            | # iteratively sums elements of a linked list.
+                            | #
+                            | # Expected output: %rax = 0xcba
+                            | ##################################################################
+                            | 
+0x000:                      |     .pos 0
+0x000: 30f40002000000000000 |     irmovq stack, %rsp     # Initialize stack pointer
+0x00a: 30f75000000000000000 |     irmovq ele1, %rdi      # Argument: pointer to head of list
+0x014: 801e00000000000000   |     call sum_list          # Call sum_list(ele1)
+0x01d: 00                   |     halt                   # Terminate
+                            | 
+                            | ##################################################################
+                            | # sum_list - Iteratively sum a linked list
+                            | # Argument: %rdi = pointer to head of list
+                            | # Return: %rax = sum
+                            | ##################################################################
+                            | 
+0x01e:                      | sum_list:
+0x01e: a03f                 |     pushq %rbx             # Save callee-saved register
+0x020: 6300                 |     xorq %rax, %rax        # sum = 0
+                            | 
+0x022:                      | loop:
+0x022: 6277                 |     andq %rdi, %rdi        # if (ls == NULL)
+0x024: 734c00000000000000   |     je done                #     return
+                            | 
+0x02d: 50370000000000000000 |     mrmovq 0(%rdi), %rbx   # %rbx = ls->val
+0x037: 6030                 |     addq %rbx, %rax        # sum += val
+                            | 
+0x039: 50770800000000000000 |     mrmovq 8(%rdi), %rdi   # ls = ls->next
+0x043: 702200000000000000   |     jmp loop               # repeat
+                            | 
+0x04c:                      | done:
+0x04c: b03f                 |     popq %rbx              # Restore %rbx
+0x04e: 90                   |     ret
+                            | 
+                            | ##################################################################
+                            | # Linked list data section
+                            | ##################################################################
+                            | 
+0x050:                      |     .align 8
+0x050:                      | ele1:
+0x050: 0a00000000000000     |     .quad 0x00a            # val = 10
+0x058: 6000000000000000     |     .quad ele2             # next = &ele2
+0x060:                      | ele2:
+0x060: b000000000000000     |     .quad 0x0b0            # val = 176
+0x068: 7000000000000000     |     .quad ele3             # next = &ele3
+0x070:                      | ele3:
+0x070: 000c000000000000     |     .quad 0xc00            # val = 3072
+0x078: 0000000000000000     |     .quad 0                # next = NULL
+                            | 
+                            | ##################################################################
+                            | # Stack memory
+                            | ##################################################################
+0x200:                      |     .pos 0x200
+0x200:                      | stack:

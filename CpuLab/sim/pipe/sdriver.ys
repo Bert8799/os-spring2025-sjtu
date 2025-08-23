@@ -1,0 +1,163 @@
+#######################################################################
+# Test for copying block of size 4;
+#######################################################################
+	.pos 0
+main:	irmovq Stack, %rsp  	# Set up stack pointer
+
+	# Set up arguments for copy function and then invoke it
+	irmovq $4, %rdx		# src and dst have 4 elements
+	irmovq dest, %rsi	# dst array
+	irmovq src, %rdi	# src array
+	call ncopy		 
+	halt			# should halt with num nonzeros in %rax
+StartFun:
+#/* $begin ncopy-ys */
+##################################################################
+# ncopy.ys - Copy a src block of len words to dst.
+# Return the number of positive words (>0) contained in src.
+#
+# Include your name and ID here.
+#
+# Describe how and why you modified the baseline code.
+#
+##################################################################
+# Do not modify this portion
+# Function prologue.
+# %rdi = src, %rsi = dst, %rdx = len
+ncopy:
+
+##################################################################
+# You can modify this portion
+# Loop unrolling by a factor of 10
+Loop:
+	iaddq  $-10, %rdx # len -= 80
+    jl Tail  # if so, goto Tail
+
+    mrmovq (%rdi),   %r8 # read val from *src*...
+    mrmovq 8(%rdi),  %r9
+    mrmovq 16(%rdi), %r10
+    mrmovq 24(%rdi), %r11
+    mrmovq 32(%rdi), %rcx
+
+    rmmovq %r8,  (%rsi)    
+    rmmovq %r9,  8(%rsi)
+    rmmovq %r10, 16(%rsi)
+    rmmovq %r11, 24(%rsi)
+    rmmovq %rcx, 32(%rsi)
+
+    andq   %r8, %r8
+    jle    N1
+    iaddq   $1, %rax    # count ++
+N1: andq   %r9, %r9
+    jle    N2
+    iaddq   $1, %rax
+N2: andq   %r10,    %r10
+    jle    N3
+    iaddq   $1, %rax
+N3: andq   %r11,    %r11
+    jle    N4
+    iaddq   $1, %rax
+N4: andq   %rcx,    %rcx
+    jle    N5
+    iaddq   $1, %rax
+N5: 
+    mrmovq 40(%rdi), %r8
+    mrmovq 48(%rdi), %r9
+    mrmovq 56(%rdi), %r10
+    mrmovq 64(%rdi), %r11
+    mrmovq 72(%rdi), %rcx
+    rmmovq %r8,  40(%rsi)
+    rmmovq %r9,  48(%rsi)
+    rmmovq %r10, 56(%rsi)
+    rmmovq %r11, 64(%rsi)
+    rmmovq %rcx, 72(%rsi)
+    andq   %r8, %r8
+    jle    N6
+    iaddq   $1, %rax
+N6: andq   %r9, %r9
+    jle    N7
+    iaddq   $1, %rax
+N7: andq   %r10,    %r10
+    jle    N8
+    iaddq   $1, %rax
+N8: andq   %r11,    %r11
+    jle    N9
+    iaddq   $1, %rax
+N9: andq   %rcx,    %rcx
+    jle    N10
+    iaddq   $1, %rax
+N10:iaddq  $80, %rdi # src+=xx
+    iaddq  $80, %rsi # dst+=xx
+    jmp    Loop
+
+Tail:
+	# Tail header
+	iaddq $10, %rdx
+	andq %rdx,%rdx		# len <= 0?
+	jle Done		    # if so, goto Done:
+
+TailLoop:
+	mrmovq (%rdi), %r10	# read val from src...
+	rmmovq %r10, (%rsi)	# ...and store it to dst
+	andq %r10, %r10		# val <= 0?
+	jle Npos		    # if so, goto Npos:
+	iaddq $1, %rax		# count++
+Npos:
+	iaddq $-1, %rdx		# len--
+	iaddq $8, %rdi		# src++
+	iaddq $8, %rsi		# dst++
+	andq %rdx,%rdx		# len > 0?
+	jg TailLoop			# if so, goto TailLoop:
+##################################################################
+# Do not modify the following section of code
+# Function epilogue.
+Done:
+	ret
+##################################################################
+# Keep the following label at the end of your function
+End:
+#/* $end ncopy-ys */
+EndFun:
+
+###############################
+# Source and destination blocks 
+###############################
+	.align 8
+src:
+	.quad -1
+	.quad -2
+	.quad 3
+	.quad 4
+	.quad 0xbcdefa # This shouldn't get moved
+
+	.align 16
+Predest:
+	.quad 0xbcdefa
+dest:
+	.quad 0xcdefab
+	.quad 0xcdefab
+	.quad 0xcdefab
+	.quad 0xcdefab
+Postdest:
+	.quad 0xdefabc
+
+.align 8
+# Run time stack
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+	.quad 0
+
+Stack:

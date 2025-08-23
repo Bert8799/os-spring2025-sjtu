@@ -1,0 +1,58 @@
+##################################################################
+# rsum.ys - Recursively sum linked list elements
+#
+# This program sets up the stack and calls rsum_list(ls),
+# which recursively sums the values of a linked list.
+#
+# Expected output: %rax = 0xcba
+##################################################################
+
+    .pos 0
+    irmovq stack, %rsp     # Set up stack pointer
+    irmovq ele1, %rdi      # Argument: head of list
+    call rsum_list         # Call rsum_list(ele1)
+    halt                   # Terminate
+
+##################################################################
+# rsum_list - Recursive list sum
+# Argument: %rdi = pointer to node
+# Return: %rax = sum
+##################################################################
+
+rsum_list:
+    andq %rdi, %rdi        # if (ls == NULL)
+    jne loop               
+    irmovq $0, %rax        #   return 0
+    ret
+
+loop:
+    mrmovq  (%rdi), %rsi   # rsi = ls->val
+    mrmovq 8(%rdi), %rdi   # rdi = ls->next
+    pushq %rsi             # save
+    call rsum_list         # recursive call
+    popq %rsi              # restore
+    addq %rsi, %rax        # rax = val + rest
+    ret
+
+
+##################################################################
+# Linked list data
+##################################################################
+
+    .align 8
+ele1:
+    .quad 0x00a            # val = 10
+    .quad ele2             # next = &ele2
+ele2:
+    .quad 0x0b0            # val = 176
+    .quad ele3             # next = &ele3
+ele3:
+    .quad 0xc00            # val = 3072
+    .quad 0                # next = NULL
+
+##################################################################
+# Stack memory
+##################################################################
+
+    .pos 0x400
+stack:

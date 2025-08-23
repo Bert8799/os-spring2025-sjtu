@@ -1,0 +1,59 @@
+##################################################################
+# sum.ys - Iteratively sum linked list elements
+#
+# This program sets up the stack and calls sum_list(ls), which
+# iteratively sums elements of a linked list.
+#
+# Expected output: %rax = 0xcba
+##################################################################
+
+    .pos 0
+    irmovq stack, %rsp     # Initialize stack pointer
+    irmovq ele1, %rdi      # Argument: pointer to head of list
+    call sum_list          # Call sum_list(ele1)
+    halt                   # Terminate
+
+##################################################################
+# sum_list - Iteratively sum a linked list
+# Argument: %rdi = pointer to head of list
+# Return: %rax = sum
+##################################################################
+
+sum_list:
+    pushq %rbx             # Save callee-saved register
+    xorq %rax, %rax        # sum = 0
+
+loop:
+    andq %rdi, %rdi        # if (ls == NULL)
+    je done                #     return
+
+    mrmovq 0(%rdi), %rbx   # %rbx = ls->val
+    addq %rbx, %rax        # sum += val
+
+    mrmovq 8(%rdi), %rdi   # ls = ls->next
+    jmp loop               # repeat
+
+done:
+    popq %rbx              # Restore %rbx
+    ret
+
+##################################################################
+# Linked list data section
+##################################################################
+
+    .align 8
+ele1:
+    .quad 0x00a            # val = 10
+    .quad ele2             # next = &ele2
+ele2:
+    .quad 0x0b0            # val = 176
+    .quad ele3             # next = &ele3
+ele3:
+    .quad 0xc00            # val = 3072
+    .quad 0                # next = NULL
+
+##################################################################
+# Stack memory
+##################################################################
+    .pos 0x200
+stack:
